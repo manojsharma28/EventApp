@@ -1,0 +1,58 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# Rider files
+.idea/
+*.sln.iml
+
+# ASP.NET Scaffolding
+ScaffoldingReadMe.txt
+
+# Build logs
+*.log
+
+# NuGet packages
+*.nupkg
+packages/
+
+# MSBuild generated files
+*.generated.cs
+*.cache
+*.dbmdl
+*.mdb
+*.opendb
+*.tmp
+
+# Visual Studio Code workspace files
+.vscode/
+
+# Mono auto generated files
+mono_crash.*
+
+# User-specific files
+*.DotSettings.user
+
+# JetBrains Rider local history
+.idea/**/workspace.xml
+.idea/**/tasks.xml
+.idea/**/usage.statistics.xml
+.idea/**/dictionaries
+
+# Project lock files
+project.lock.json
+
+# Resharper files
+_ReSharer*/
+*.ReSharper*
+
+# OS generated files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EventApp.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="EventApp.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        xmlns:models="using:EventApp.Models"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="EventApp">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainWindowViewModel/>
+    </Design.DataContext>
+
+    <Grid Margin="8" RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <Border Grid.Row="0" Padding="10" Background="gray" CornerRadius="6" Margin="0,0,0,8">
+          <Grid ColumnDefinitions="120,100,120,100,120,120,Auto" RowDefinitions="Auto">
+          <TextBlock Text="Broker" VerticalAlignment="Center" Foreground="White"/>
+          <TextBox Grid.Column="1" Text="{Binding MqttBroker, Mode=TwoWay}" Margin="4,0"/>
+          <TextBlock Grid.Column="2" Text="Port" VerticalAlignment="Center" Foreground="White"/>
+          <TextBox Grid.Column="3" Text="{Binding MqttPort, Mode=TwoWay}" Margin="4,0"/>
+          <TextBlock Grid.Column="4" Text="Topic" VerticalAlignment="Center" Foreground="White"/>
+          <TextBox Grid.Column="5" Text="{Binding MqttTopic, Mode=TwoWay}" Margin="4,0" Width="160"/>
+          <Button Grid.Column="6" Content="Connect" Command="{Binding ConnectCommand}" Margin="8,0,0,0"/>
+          <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,0,0" Spacing="8">
+            <TextBlock Text="Filter severity:" Foreground="White" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}" Width="140"/>
+            <Button Content="Delete Selected" Command="{Binding DeleteSelectedCommand}" Width="150"/>
+          </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Padding="8" Background="lightgray" CornerRadius="1" Margin="0,0,0,2">
+            <Grid ColumnDefinitions="50,100,2*,120,100,2*">
+                <TextBlock Text="" Foreground="White" FontWeight="Bold"/>
+                <TextBlock Grid.Column="1" Text="Severity" Foreground="White" FontWeight="Bold"/>
+                <TextBlock Grid.Column="2" Text="Title" Foreground="White" FontWeight="Bold"/>
+                <TextBlock Grid.Column="3" Text="Date" Foreground="White" FontWeight="Bold"/>
+                <TextBlock Grid.Column="4" Text="Source" Foreground="White" FontWeight="Bold"/>
+                <TextBlock Grid.Column="5" Text="Description" Foreground="White" FontWeight="Bold"/>
+            </Grid>
+        </Border>
+
+       
+
+        <ListBox Grid.Row="2" ItemsSource="{Binding Events}" HorizontalAlignment="Stretch" Margin="0,0,0,0">
+    <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="models:EventItem">
+            <Border Background="{Binding RowBackground}" CornerRadius="1" Padding="2" Margin="0,0,0,1">
+                <Grid ColumnDefinitions="50,100,2*,120,100,2*">
+                      <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"/>
+                    <!--<TextBlock Grid.Column="0" Text="{Binding Id}" Foreground="{Binding Foreground}" FontWeight="Bold"/>-->
+                    <TextBlock Grid.Column="1" Text="{Binding Severity}" Foreground="{Binding Foreground}"/>
+                    <TextBlock Grid.Column="2" Text="{Binding Title}" Foreground="{Binding Foreground}" TextWrapping="Wrap"/>
+                    <TextBlock Grid.Column="3" Text="{Binding Date}" Foreground="{Binding Foreground}"/>
+                    <TextBlock Grid.Column="4" Text="{Binding Source}" Foreground="{Binding Foreground}"/>
+                    <TextBlock Grid.Column="5" Text="{Binding Description}" Foreground="{Binding Foreground}" TextWrapping="Wrap"/>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </ListBox.ItemTemplate>
+</ListBox>
+
+        <Border Grid.Row="4" Padding="10" Background="gray" CornerRadius="6" Margin="0,8,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                <Ellipse Width="12" Height="12" Fill="{Binding ConnectionBrush}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding ConnectionStatusText}" VerticalAlignment="Center" FontWeight="Bold"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+
+</Window>
