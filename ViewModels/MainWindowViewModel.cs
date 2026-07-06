@@ -12,6 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 using MQTTnet;
 using MQTTnet.Client;
 using EventApp.Models;
+using MdfLibrary;
 
 namespace EventApp.ViewModels
 {
@@ -28,7 +29,10 @@ namespace EventApp.ViewModels
         private IMqttClient? client;
         private MqttClientOptions? clientOptions;
         private bool mqttHandlersAttached;
-
+        protected void mdfRead()
+        {
+            var mdfReader = new MdfReader("data.mf4");
+        }
         public ObservableCollection<EventItem> Events { get; } = new();
         public ObservableCollection<string> SeverityFilters { get; } = new() { "All", "Critical", "High", "Warning", "Info" };
 
