@@ -1,9 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36202.13 d17.14
+VisualStudioVersion = 17.14.36202.13
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventApp", "EventApp.csproj", "{95AC5891-E797-4D38-A7AE-A4BBB2BEAB88}"
+EndProject
+Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = "SharedContracts", "..\SharedContracts\SharedContracts.shproj", "{BA6630E5-497A-4CEA-9588-D673BEC266EB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventProcessorServer", "..\EventProcessorServer\EventProcessorServer.csproj", "{01BD6C78-EEB0-4D1C-9868-C7D588A36BDB}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,11 +19,19 @@ Global
 		{95AC5891-E797-4D38-A7AE-A4BBB2BEAB88}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{95AC5891-E797-4D38-A7AE-A4BBB2BEAB88}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{95AC5891-E797-4D38-A7AE-A4BBB2BEAB88}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01BD6C78-EEB0-4D1C-9868-C7D588A36BDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01BD6C78-EEB0-4D1C-9868-C7D588A36BDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01BD6C78-EEB0-4D1C-9868-C7D588A36BDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01BD6C78-EEB0-4D1C-9868-C7D588A36BDB}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {AB77E864-6E46-461E-AE78-E85CBAB4C759}
+	EndGlobalSection
+	GlobalSection(SharedMSBuildProjectFiles) = preSolution
+		..\SharedContracts\SharedContracts.projitems*{01bd6c78-eeb0-4d1c-9868-c7d588a36bdb}*SharedItemsImports = 5
+		..\SharedContracts\SharedContracts.projitems*{ba6630e5-497a-4cea-9588-d673bec266eb}*SharedItemsImports = 13
 	EndGlobalSection
 EndGlobal

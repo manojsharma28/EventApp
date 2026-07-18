@@ -12,7 +12,7 @@ using CommunityToolkit.Mvvm.Input;
 using MQTTnet;
 using MQTTnet.Client;
 using EventApp.Models;
-using MdfLibrary;
+using EventApp.Services;
 
 namespace EventApp.ViewModels
 {
@@ -24,17 +24,19 @@ namespace EventApp.ViewModels
         private string mqttBroker = "localhost";
         private string mqttPort = "1883";
         private string mqttTopic = "events/#";
+        private string grpcEndpoint = "http://localhost:50600";
         private string selectedSeverityFilter = "All";
+        private TransportMode transportMode = TransportMode.Mqtt;
 
         private IMqttClient? client;
         private MqttClientOptions? clientOptions;
         private bool mqttHandlersAttached;
-        protected void mdfRead()
-        {
-            var mdfReader = new MdfReader("data.mf4");
-        }
+        private GrpcEventClient? grpcClient;
+        private System.Threading.CancellationTokenSource? grpcCts;
+
         public ObservableCollection<EventItem> Events { get; } = new();
         public ObservableCollection<string> SeverityFilters { get; } = new() { "All", "Critical", "High", "Warning", "Info" };
+        public ObservableCollection<TransportMode> TransportModes { get; } = new() { TransportMode.Mqtt, TransportMode.Grpc };
 
         public string ConnectionStatusText
         {
@@ -78,12 +80,33 @@ namespace EventApp.ViewModels
             }
         }
 
+        public TransportMode TransportMode
+        {
+            get => transportMode;
+            set => SetProperty(ref transportMode, value);
+        }
+
+        public string GrpcEndpoint
+        {
+            get => grpcEndpoint;
+            set => SetProperty(ref grpcEndpoint, value);
+        }
+
         public IAsyncRelayCommand ConnectCommand { get; }
+        public IAsyncRelayCommand TestGrpcConnectionCommand { get; }
         public IRelayCommand DeleteSelectedCommand { get; }
 
         public MainWindowViewModel()
         {
+            var settings = AppSettings.Load();
+            mqttBroker = settings.MqttBroker;
+            mqttPort = settings.MqttPort;
+            mqttTopic = settings.MqttTopic;
+            grpcEndpoint = settings.GrpcEndpoint;
+            transportMode = settings.TransportMode;
+
             ConnectCommand = new AsyncRelayCommand(ConnectAsync);
+            TestGrpcConnectionCommand = new AsyncRelayCommand(TestGrpcConnectionAsync);
             _ = ConnectAsync();
             DeleteSelectedCommand = new RelayCommand(DeleteSelectedEvents);
         }
@@ -97,6 +120,94 @@ namespace EventApp.ViewModels
             }
         }
 
+        private async Task TestGrpcConnectionAsync()
+        {
+            try
+            {
+                AddEvent(new EventItem
+                {
+                    Timestamp = DateTime.Now,
+                    Topic = "grpc/test",
+                    Payload = $"Testing connection to {GrpcEndpoint}...",
+                    Title = "gRPC Test Started",
+                    Severity = "Info",
+                    Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                    Source = "test",
+                    Description = "Attempting to connect and receive one test event"
+                });
+
+                var testClient = new GrpcEventClient(GrpcEndpoint);
+                var testCts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(10));
+                var messageReceived = false;
+
+                try
+                {
+                    await testClient.SubscribeAsync(MqttTopic, async item =>
+                    {
+                        messageReceived = true;
+                        await Dispatcher.UIThread.InvokeAsync(() =>
+                        {
+                            AddEvent(new EventItem
+                            {
+                                Timestamp = DateTime.Now,
+                                Topic = "grpc/test",
+                                Payload = $"Successfully received: {item.Title}",
+                                Title = "gRPC Connection Test: SUCCESS",
+                                Severity = "Info",
+                                Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                                Source = "test",
+                                Description = $"Message from {item.Source}: {item.Description}"
+                            });
+                        });
+                        testCts.Cancel();
+                    }, testCts.Token);
+                }
+                catch (OperationCanceledException) when (messageReceived)
+                {
+                    // Expected - we got our message
+                }
+                catch (OperationCanceledException)
+                {
+                    await Dispatcher.UIThread.InvokeAsync(() =>
+                    {
+                        AddEvent(new EventItem
+                        {
+                            Timestamp = DateTime.Now,
+                            Topic = "grpc/test",
+                            Payload = $"Connection timeout - server may not be running",
+                            Title = "gRPC Connection Test: TIMEOUT",
+                            Severity = "Warning",
+                            Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                            Source = "test",
+                            Description = $"No messages received within 10 seconds from {GrpcEndpoint}"
+                        });
+                    });
+                }
+                finally
+                {
+                    testClient.Dispose();
+                    testCts.Dispose();
+                }
+            }
+            catch (Exception ex)
+            {
+                await Dispatcher.UIThread.InvokeAsync(() =>
+                {
+                    AddEvent(new EventItem
+                    {
+                        Timestamp = DateTime.Now,
+                        Topic = "grpc/test",
+                        Payload = ex.Message,
+                        Title = "gRPC Connection Test: FAILED",
+                        Severity = "Critical",
+                        Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                        Source = "test",
+                        Description = $"Error: {ex.Message}"
+                    });
+                });
+            }
+        }
+
         private async Task ConnectAsync()
         {
             try
@@ -106,6 +217,95 @@ namespace EventApp.ViewModels
                     ConnectionStatusText = "Connecting...";
                     ConnectionBrush = Brushes.Yellow;
                 });
+
+                if (TransportMode == TransportMode.Grpc)
+                {
+                    grpcCts?.Cancel();
+                    grpcCts = new System.Threading.CancellationTokenSource();
+                    grpcClient?.Dispose();
+                    grpcClient = new GrpcEventClient(GrpcEndpoint);
+
+                    _ = Task.Run(async () =>
+                    {
+                        bool isConnected = false;
+                        while (!grpcCts.Token.IsCancellationRequested)
+                        {
+                            try
+                            {
+                                if (!isConnected)
+                                {
+                                    await Dispatcher.UIThread.InvokeAsync(() =>
+                                    {
+                                        ConnectionStatusText = "Connected (gRPC)";
+                                        ConnectionBrush = Brushes.Green;
+                                    });
+                                    isConnected = true;
+                                }
+
+                                await grpcClient.SubscribeAsync(MqttTopic, async item =>
+                                {
+                                    await Dispatcher.UIThread.InvokeAsync(() => AddEvent(item));
+                                }, grpcCts.Token);
+
+                                // If stream ends normally, wait before reconnecting
+                                if (!grpcCts.Token.IsCancellationRequested)
+                                {
+                                    await Task.Delay(2000, grpcCts.Token);
+                                    isConnected = false;
+                                }
+                            }
+                            catch (OperationCanceledException)
+                            {
+                                // Connection was cancelled by user
+                                break;
+                            }
+                            catch (Exception _)
+                            {
+                                isConnected = false;
+                                await Dispatcher.UIThread.InvokeAsync(() =>
+                                {
+                                    ConnectionStatusText = "Reconnecting...";
+                                    ConnectionBrush = Brushes.Yellow;
+                                });
+
+                                // Wait before attempting to reconnect
+                                try
+                                {
+                                    await Task.Delay(3000, grpcCts.Token);
+                                }
+                                catch (OperationCanceledException)
+                                {
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (isConnected)
+                        {
+                            await Dispatcher.UIThread.InvokeAsync(() =>
+                            {
+                                ConnectionStatusText = "Disconnected";
+                                ConnectionBrush = Brushes.Red;
+                            });
+                        }
+                    });
+
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        AddEvent(new EventItem
+                        {
+                            Timestamp = DateTime.Now,
+                            Topic = "grpc/config",
+                            Payload = $"Listening on {GrpcEndpoint}",
+                            Title = "gRPC mode enabled",
+                            Severity = "Info",
+                            Date = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"),
+                            Source = "config",
+                            Description = "The app is configured to use gRPC transport."
+                        });
+                    });
+                    return;
+                }
 
                 var port = 1883;
                 if (!int.TryParse(MqttPort, out port))

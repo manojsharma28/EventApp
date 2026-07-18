@@ -17,15 +17,17 @@
     <Grid Margin="8" RowDefinitions="Auto,Auto,Auto,*,Auto">
         <!-- Connection Settings -->
         <Border Grid.Row="0" Padding="10" Background="#22000000" CornerRadius="6" Margin="0,0,0,8">
-            <Grid ColumnDefinitions="80,100,120,100,120,120,Auto" RowDefinitions="Auto">
-                <TextBlock Text="Broker" VerticalAlignment="Center" Foreground="White"/>
-                <TextBox Grid.Column="1" Text="{Binding MqttBroker, Mode=TwoWay}" Margin="4,0"/>
-                <TextBlock Grid.Column="2" Text="Port" VerticalAlignment="Center" Foreground="White"/>
-                <TextBox Grid.Column="3" Text="{Binding MqttPort, Mode=TwoWay}" Margin="4,0"/>
-                <TextBlock Grid.Column="4" Text="Topic" VerticalAlignment="Center" Foreground="White"/>
-                <TextBox Grid.Column="5" Text="{Binding MqttTopic, Mode=TwoWay}" Margin="4,0" Width="120"/>
-                <Button Grid.Column="6" Content="Connect" Command="{Binding ConnectCommand}" Margin="8,0,0,0"/>
-                <StackPanel Grid.Column="7" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Spacing="8">
+            <Grid ColumnDefinitions="80,140,100,100,140,140,120,Auto,Auto" RowDefinitions="Auto">
+                <TextBlock Text="Mode" VerticalAlignment="Center" Foreground="White"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding TransportModes}" SelectedItem="{Binding TransportMode, Mode=TwoWay}" Margin="4,0"/>
+                <TextBlock Grid.Column="2" Text="Broker" VerticalAlignment="Center" Foreground="White"/>
+                <TextBox Grid.Column="3" Text="{Binding MqttBroker, Mode=TwoWay}" Margin="4,0"/>
+                <TextBlock Grid.Column="4" Text="Port" VerticalAlignment="Center" Foreground="White"/>
+                <TextBox Grid.Column="5" Text="{Binding MqttPort, Mode=TwoWay}" Margin="4,0"/>
+                <TextBlock Grid.Column="6" Text="Topic" VerticalAlignment="Center" Foreground="White"/>
+                <TextBox Grid.Column="7" Text="{Binding MqttTopic, Mode=TwoWay}" Margin="4,0" Width="120"/>
+                <Button Grid.Column="8" Content="Connect" Command="{Binding ConnectCommand}" Margin="8,0,0,0"/>
+                <StackPanel Grid.Column="9" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" Spacing="8">
                     <TextBlock Text="Filter severity:" Foreground="White" VerticalAlignment="Center"/>
                     <ComboBox ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}" Width="140"/>
                 </StackPanel>
@@ -41,30 +43,38 @@
         </Border>
 
         <!-- DataGrid -->
-        <Border Grid.Row="3" Padding="0" Background="white" CornerRadius="6" Margin="0,0,0,8">
-            <dg:DataGrid ItemsSource="{Binding Events}"
-                      CanUserReorderColumns="True"
-                      CanUserResizeColumns="True"
-                      CanUserSortColumns="True"
-                      GridLinesVisibility="Vertical"
-                      BorderThickness="1"
-                      BorderBrush="#333333">
-                <dg:DataGrid.Columns>
-                    <!--<dg:DataGridTextColumn Header="ID" 
-                                        Binding="{Binding Id}"/>-->
-                    <dg:DataGridTextColumn Header="Severity" 
-                                        Binding="{Binding Severity}"/>
-                    <dg:DataGridTextColumn Header="Title" 
-                                        Binding="{Binding Title}"/>
-                    <dg:DataGridTextColumn Header="Date" 
-                                        Binding="{Binding Date}"/>
-                    <dg:DataGridTextColumn Header="Source" 
-                                        Binding="{Binding Source}"/>
-                    <dg:DataGridTextColumn Header="Description" 
-                                        Binding="{Binding Description}"/>
-                </dg:DataGrid.Columns>
-            </dg:DataGrid>
-        </Border>
+        <dg:DataGrid Grid.Row="3" 
+                  ItemsSource="{Binding Events}"
+                  CanUserReorderColumns="True"
+                  CanUserResizeColumns="True"
+                  CanUserSortColumns="True"
+                  GridLinesVisibility="All"
+                  BorderThickness="1"
+                  BorderBrush="#CCCCCC"
+                  Background="White"
+                  Margin="0,0,0,8"
+                  RowHeight="30">
+            <dg:DataGrid.Columns>
+                <dg:DataGridTextColumn Header="ID" 
+                                    Binding="{Binding Id}"
+                                    Width="80"/>
+                <dg:DataGridTextColumn Header="Severity" 
+                                    Binding="{Binding Severity}"
+                                    Width="120"/>
+                <dg:DataGridTextColumn Header="Title" 
+                                    Binding="{Binding Title}"
+                                    Width="300"/>
+                <dg:DataGridTextColumn Header="Date" 
+                                    Binding="{Binding Date}"
+                                    Width="150"/>
+                <dg:DataGridTextColumn Header="Source" 
+                                    Binding="{Binding Source}"
+                                    Width="150"/>
+                <dg:DataGridTextColumn Header="Description" 
+                                    Binding="{Binding Description}"
+                                    Width="300"/>
+            </dg:DataGrid.Columns>
+        </dg:DataGrid>
 
         <!-- Status Bar -->
         <Border Grid.Row="4" Padding="10" Background="#22000000" CornerRadius="6" Margin="0,8,0,0">

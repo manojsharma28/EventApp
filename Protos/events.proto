@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+option csharp_namespace = "EventApp.Protos";
+
+package eventapp;
+
+service EventService {
+  rpc Subscribe (SubscribeRequest) returns (stream EventMessage);
+}
+
+message SubscribeRequest {
+  string topic = 1;
+}
+
+message EventMessage {
+  int32 id = 1;
+  string severity = 2;
+  string title = 3;
+  string date = 4;
+  string source = 5;
+  string description = 6;
+  string topic = 7;
+  string payload = 8;
+}

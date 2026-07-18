@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using EventApp.ViewModels;
 
 namespace EventApp.Views
 {
@@ -7,6 +8,7 @@ namespace EventApp.Views
         public DataGridWindow()
         {
             InitializeComponent();
+            DataContext = new MainWindowViewModel();
         }
     }
 }
