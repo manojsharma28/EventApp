@@ -1,8 +1,0 @@
-{
-  "profiles": {
-    "EventApp": {
-      "commandName": "Project",
-      "commandLineArgs": "--grpc-server"
-    }
-  }
-}

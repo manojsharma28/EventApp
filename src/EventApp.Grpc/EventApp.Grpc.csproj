@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--<AvaloniaResource Include="..\EventApp\Assets\**" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />-->
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets\avalonia-logo.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <!--<Compile Include="..\EventApp\Models\EventItem.cs" Link="Models\EventItem.cs" />-->
+    <!--<Compile Include="..\EventApp\ViewModels\ViewModelBase.cs" Link="ViewModels\ViewModelBase.cs" />   
+    <Compile Include="..\EventApp\Services\SyslogGrpcClient.cs" Link="Services\SyslogGrpcClient.cs" />-->
+    <Protobuf Include="..\SharedContracts\protos\events.proto" GrpcServices="Both" Link="Protos\events.proto" />
+    <Protobuf Include="..\SharedContracts\protos\syslogservice.proto" GrpcServices="Both" Link="Protos\syslogservice.proto" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.0.4" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.0.4" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.0.4" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.0.4" />
+    <PackageReference Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.1" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.1" />
+    <PackageReference Include="Google.Protobuf" Version="3.27.2" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.66.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.66.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <Import Project="..\SharedContracts\SharedContracts.projitems" Label="Shared" />
+</Project>
