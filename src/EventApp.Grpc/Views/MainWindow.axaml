@@ -1,19 +1,45 @@
-<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
-        xmlns:vm="using:EventApp.Grpc.ViewModels" 
-         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EventApp.Grpc.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:models="using:EventApp.Grpc.Models" 
-        x:Class="EventApp.Grpc.Views.MainWindow" 
-        x:DataType="vm:MainWindowViewModel" 
-       
+        xmlns:models="using:EventApp.Grpc.Models"
+        x:Class="EventApp.Grpc.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+
         Title="EventApp - gRPC" Width="1100" Height="650">
   <Grid Margin="12" RowDefinitions="Auto,*,Auto">
-    <Border Padding="10" Background="#22000000" CornerRadius="6" Margin="0,0,0,8"><Grid ColumnDefinitions="Auto,300,Auto,180,Auto,*" ColumnSpacing="8">
-      <TextBlock Text="Endpoint" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding GrpcEndpoint, Mode=TwoWay}"/>
-      <TextBlock Grid.Column="2" Text="Topic" VerticalAlignment="Center"/><TextBox Grid.Column="3" Text="Topic"/>
-      <Button Grid.Column="4" Content="Connect" Command="{Binding ConnectCommand}"/><ComboBox Grid.Column="5" Width="120" ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}"/>
-    </Grid></Border>
-    <ListBox Grid.Row="1" ItemsSource="{Binding Events}"><ListBox.ItemTemplate><DataTemplate x:DataType="models:EventItem"><Border Background="{Binding RowBackground}" CornerRadius="5" Padding="8" Margin="0,0,0,4"><Grid ColumnDefinitions="60,100,2*,140,140,3*"><TextBlock Text="{Binding Id}"/><TextBlock Grid.Column="1" Text="{Binding Severity}"/><TextBlock Grid.Column="2" Text="{Binding Title}" TextWrapping="Wrap"/><TextBlock Grid.Column="3" Text="{Binding Date}"/><TextBlock Grid.Column="4" Text="{Binding Source}"/><TextBlock Grid.Column="5" Text="{Binding Description}" TextWrapping="Wrap"/></Grid></Border></DataTemplate></ListBox.ItemTemplate></ListBox>
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8"><Ellipse Width="12" Height="12" Fill="{Binding StatusBrush}"/><TextBlock Text="{Binding Status}"/></StackPanel>
+    <Border Padding="10" Background="#22000000" CornerRadius="6" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="Auto,300,Auto,180,Auto,*" ColumnSpacing="8">
+        <TextBlock Text="Endpoint" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding GrpcEndpoint, Mode=TwoWay}"/>
+        <TextBlock Grid.Column="2" Text="Topic" VerticalAlignment="Center"/><TextBox Grid.Column="3" Text="Topic"/>
+        <Button Grid.Column="4" Content="Connect" Command="{Binding ConnectCommand}"/>
+        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Severity" VerticalAlignment="Center" Margin="0,0,4,0"/>
+          <ComboBox Width="120" ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+    <ListBox Grid.Row="1" ItemsSource="{Binding Events}">
+
+      <ListBox.ItemTemplate>
+
+        <DataTemplate x:DataType="models:EventItem">
+
+          <Border Background="{Binding RowBackground}" CornerRadius="1" Padding="1" Margin="0,0,0,1">
+
+            <Grid ColumnDefinitions="60,100,2*,140,140,3*"><TextBlock Text="{Binding Id}"/>
+              <TextBlock Grid.Column="1" Text="{Binding Severity}"/><TextBlock Grid.Column="2" Text="{Binding Title}" TextWrapping="Wrap"/>
+              <TextBlock Grid.Column="3" Text="{Binding Date}"/><TextBlock Grid.Column="4" Text="{Binding Source}"/>
+              <TextBlock Grid.Column="5" Text="{Binding Description}" TextWrapping="Wrap"/>
+            </Grid>
+          </Border>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+
+      <Ellipse Width="12" Height="12" Fill="{Binding StatusBrush}"/>
+      <TextBlock Text="{Binding Status}"/>
+    </StackPanel>
   </Grid>
 </Window>

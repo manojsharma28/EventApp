@@ -37,29 +37,24 @@ namespace EventSender.Grpc.ViewModels
         {
             try
             {
+                await channel.ConnectAsync();
+
                 if (channel.State == ConnectivityState.Ready)
                 {
                     var generatedMessage = new SyslogMessage
                     {
-                       // Identity = Interlocked.Increment(ref eventId),
                         Severity = Severity.Informational,
                         Timestamp = Timestamp.FromDateTime(DateTime.UtcNow),
                         Text = $"Syslog event from EventProcessorServer",
-                        Hostname = Environment.MachineName +"_UPDATE1",
+                        Hostname = Environment.MachineName + "_UPDATE1",
                         ApplicationName = "EventProcessorServer",
                         ProcessId = Environment.ProcessId.ToString(),
                         MessageId = $"syslogId"
                     };
+
                     generatorCts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                    CallOptions callOptions = new CallOptions(cancellationToken: generatorCts.Token);
-                    await Task.Run(async () =>
-                    {
-                        await client.AddNewMessageAsync(generatedMessage, callOptions);
-                    });
-                }
-                else
-                {
-                    await channel.ConnectAsync();
+                    var callOptions = new CallOptions(deadline: DateTime.UtcNow.AddSeconds(5), cancellationToken: generatorCts.Token);
+                    await client.AddNewMessageAsync(generatedMessage, callOptions);
                 }
             }
             catch(Exception ex)

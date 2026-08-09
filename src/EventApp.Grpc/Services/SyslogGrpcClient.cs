@@ -1,4 +1,5 @@
 ﻿using EventApp.Grpc.Models;
+using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using Grpc.Net.Client;
 using Syslog;
@@ -18,84 +19,52 @@ namespace EventApp.Grpc.Services
         private Task? subscriptionTask;
         private readonly object subscriptionLock = new object();
         private bool disposed;
-        private readonly string endpoint = "https://localhost:500600";
+        private readonly string endpoint = "http://localhost:5001";
         public ConnectivityState connectivityState;
-
-        private long lastEventId = 0; // Track the last event ID received
-        private long currentEventId = 0; // Track the current event ID being processed;
+        private long lastCapturedEventId = 0;
 
         public SyslogGrpcClient(string grpcendPoint)
         {
             channel = GrpcChannel.ForAddress(grpcendPoint ?? endpoint);
-            client =  new SyslogService.SyslogServiceClient(channel);
-
+            client = new SyslogService.SyslogServiceClient(channel);
         }
 
-
-
-        public async Task GetLastEvent()
+        public async Task EnsureConnectedAsync(CancellationToken cancellationToken)
         {
-            try
+            if (channel.State == ConnectivityState.Ready)
             {
-                var request = new SyslogFilter { };
-                CallOptions callOptions = new CallOptions(deadline: DateTime.UtcNow.AddSeconds(5));
-                var lastEvent = client.GetLastEvent( new Google.Protobuf.WellKnownTypes.Empty { }, callOptions);
-              // return lastEvent.Identity;
-              currentEventId = lastEvent.Identity;
-
+                return;
             }
-            catch (Exception)
-            {
 
-                throw;
-            }
+            await channel.ConnectAsync(cancellationToken);
         }
 
-
-        private readonly object _lockAllEvents = new object();
-        // 1. Signature changed to Task. It runs continuously until cancelled.
         public async Task StartReceivingSyslogsAsync(Action<EventItem> oEvent, CancellationToken cancellationToken)
         {
-
-          
-                await GetLastEvent();
-              //  currentEventId = lastEventId;
-          
-            if(currentEventId == lastEventId)
-            {
-                return; // No new events to process, exit early.
-            }
-
-            var request = new SyslogFilter { Offset= (ulong)lastEventId, Count= (uint)(currentEventId -lastEventId) };
-           // List<EventItem> allEvents = new List<EventItem>();
-           lastEventId = currentEventId;
+            await EnsureConnectedAsync(cancellationToken);
 
             try
             {
-                // 2. Open the streaming connection
+                var latestEvent = await client.GetLastEventAsync(new Empty(), cancellationToken: cancellationToken);
+                if (latestEvent == null || latestEvent.Identity <= lastCapturedEventId)
+                {
+                    return;
+                }
+
+                var request = new SyslogFilter
+                {
+                    Offset = (ulong)lastCapturedEventId,
+                    Count = (uint)(latestEvent.Identity - lastCapturedEventId)
+                };
+
                 using var streamingCall = client.GetSyslog(request, cancellationToken: cancellationToken);
                 Console.WriteLine("gRPC Syslog stream established. Waiting for logs...");
 
-                // 3. This loop stays open and processes logs instantly as they arrive
                 await foreach (SyslogMessage log in streamingCall.ResponseStream.ReadAllAsync(cancellationToken))
                 {
                     var eventItem = MapSyslogMessageToEventItem(log);
-
-                    // 4. Safely thread-lock and add to your background collection instantly
-                    lock (_lockAllEvents)
-                    {
-                        oEvent?.Invoke(eventItem);
-                        //oEvent(eventItem);
-                      //  allEvents.Add(eventItem);
-                    }
-
-                    // 5. Optional: If using an ObservableCollection for an Avalonia UI List, 
-                    // dispatch it to the main thread like this instead of the lock block:
-                    /*
-                    Dispatcher.UIThread.Post(() => {
-                        allEvents.Add(eventItem);
-                    });
-                    */
+                    oEvent?.Invoke(eventItem);
+                    lastCapturedEventId = log.Identity;
                 }
             }
             catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
@@ -105,7 +74,7 @@ namespace EventApp.Grpc.Services
             catch (RpcException ex)
             {
                 Console.WriteLine($"gRPC error while streaming logs: {ex.Status.Detail} (Code: {ex.StatusCode})");
-                throw; // Throw to trigger your connection monitoring retry logic
+                throw;
             }
             catch (Exception ex)
             {

@@ -35,7 +35,7 @@ namespace EventApp.Grpc.ViewModels
         private bool _isMonitoring;
 
         public ObservableCollection<EventItem> Events { get; } = new();
-        public ObservableCollection<string> SeverityFilters { get; } = ["All", "Critical", "High", "Warning", "Info"];
+        public ObservableCollection<string> SeverityFilters { get; } = ["All", "Critical", "High", "Warning", "Informational"];
 
         private string status = "Disconnected";
         private IBrush statusBrush = Brushes.Gray;
@@ -60,11 +60,11 @@ namespace EventApp.Grpc.ViewModels
             {
                 if (SetProperty(ref selectedSeverityFilter, value))
                 {
-                    //RefreshFilteredEvents();
+                    RefreshFilteredEvents();
+                 
                 }
             }
         }
-     
 
         public string GrpcEndpoint
         {
@@ -104,12 +104,23 @@ namespace EventApp.Grpc.ViewModels
             {
                 try
                 {
-                    while (true)
+                    while (!_cts.IsCancellationRequested)
                     {
-                        if (syslogGrpcClient.connectivityState == ConnectivityState.Ready)
+                        if (syslogGrpcClient?.connectivityState == ConnectivityState.Ready)
                         {
                             // 1. Await the gRPC call to get your new log items
-                            await syslogGrpcClient.StartReceivingSyslogsAsync((e)=> AddEvent(e) , _cts.Token);
+                            try
+                            {
+                                await syslogGrpcClient.StartReceivingSyslogsAsync(e => AddEvent(e), _cts.Token);
+                            }
+                            catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled)
+                            {
+                                // Stream was cancelled; reconnect on the next loop iteration.
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"Syslog monitoring error: {ex.Message}");
+                            }
 
                             //if (newEvents != null)
                             //{
@@ -130,7 +141,7 @@ namespace EventApp.Grpc.ViewModels
                       
 
                         // 4. Sleep for 3 seconds before polling again
-                        await Task.Delay(3000, _cts.Token);
+                        await Task.Delay(2000, _cts.Token);
                     }
                     
                 }
@@ -153,14 +164,17 @@ namespace EventApp.Grpc.ViewModels
         private void RefreshFilteredEvents()
         {
             var filtered = selectedSeverityFilter == "All"
-                ? allEvents
+                ? allEvents.ToList()
                 : allEvents.Where(x => string.Equals(x.Severity, selectedSeverityFilter, StringComparison.OrdinalIgnoreCase)).ToList();
 
-            Events.Clear();
-            foreach (var item in filtered)
+            Dispatcher.UIThread.Post(() =>
             {
-                Events.Add(item);
-            }
+                Events.Clear();
+                foreach (var item in filtered)
+                {
+                    Events.Add(item);
+                }
+            });
         }
        // private void Refresh() { Events.Clear(); foreach (var item in severityFilter == "All" ? allEvents : allEvents.Where(e => e.Severity.Equals(severityFilter, StringComparison.OrdinalIgnoreCase))) Events.Add(item); }
 
