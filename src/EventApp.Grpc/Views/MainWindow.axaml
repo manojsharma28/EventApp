@@ -3,10 +3,11 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:models="using:EventApp.Grpc.Models"
+        xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
         x:Class="EventApp.Grpc.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-
         Title="EventApp - gRPC" Width="1100" Height="650">
+  
   <Grid Margin="12" RowDefinitions="Auto,*,Auto">
     <Border Padding="10" Background="#22000000" CornerRadius="6" Margin="0,0,0,8">
       <Grid ColumnDefinitions="Auto,300,Auto,180,Auto,*" ColumnSpacing="8">
@@ -18,28 +19,29 @@
           <ComboBox Width="120" ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}"/>
         </StackPanel>
       </Grid>
-    </Border>
-    <ListBox Grid.Row="1" ItemsSource="{Binding Events}">
-
-      <ListBox.ItemTemplate>
-
-        <DataTemplate x:DataType="models:EventItem">
-
-          <Border Background="{Binding RowBackground}" CornerRadius="1" Padding="1" Margin="0,0,0,1">
-
-            <Grid ColumnDefinitions="60,100,2*,140,140,3*"><TextBlock Text="{Binding Id}"/>
-              <TextBlock Grid.Column="1" Text="{Binding Severity}"/><TextBlock Grid.Column="2" Text="{Binding Title}" TextWrapping="Wrap"/>
-              <TextBlock Grid.Column="3" Text="{Binding Date}"/><TextBlock Grid.Column="4" Text="{Binding Source}"/>
-              <TextBlock Grid.Column="5" Text="{Binding Description}" TextWrapping="Wrap"/>
-            </Grid>
-          </Border>
-        </DataTemplate>
-      </ListBox.ItemTemplate>
-    </ListBox>
+    </Border>  
+ <TableView Grid.Row="1" ItemsSource="{Binding Events}">
+       <TableView.Styles>
+      <!-- FIX: x:DataType forces the compiler to look at your Event model item properties -->
+        <Style Selector="TableViewRow" x:DataType="models:EventItem">
+            <Setter Property="Background" Value="{Binding RowBackground}"/>
+        </Style>
+    </TableView.Styles>
+            <TableView.Columns>
+                <!-- Define columns and bind them to item properties -->
+                <TableViewColumn Header="Id" Binding="{Binding Id}" Width="*" />
+                <TableViewColumn Header="Severity" Binding="{Binding Severity}" Width="150" />
+                <TableViewColumn Header="Title" Binding="{Binding Title}" Width="2*" />
+                <TableViewColumn Header="Date" Binding="{Binding Date}" Width="140" />
+                <TableViewColumn Header="Source" Binding="{Binding Source}" Width="140" />
+                <TableViewColumn Header="Description" Binding="{Binding Description}" Width="3*" />
+            </TableView.Columns>
+        </TableView>
+    
     <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
 
       <Ellipse Width="12" Height="12" Fill="{Binding StatusBrush}"/>
       <TextBlock Text="{Binding Status}"/>
     </StackPanel>
-  </Grid>
+    </Grid>
 </Window>

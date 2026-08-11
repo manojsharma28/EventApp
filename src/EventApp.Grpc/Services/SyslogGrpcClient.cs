@@ -19,7 +19,7 @@ namespace EventApp.Grpc.Services
         private Task? subscriptionTask;
         private readonly object subscriptionLock = new object();
         private bool disposed;
-        private readonly string endpoint = "http://localhost:5001";
+        private readonly string endpoint = "http://localhost:50600";
         public ConnectivityState connectivityState;
         private long lastCapturedEventId = 0;
 
