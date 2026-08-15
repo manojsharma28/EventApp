@@ -7,6 +7,10 @@
         x:Class="EventApp.Grpc.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="EventApp - gRPC" Width="1100" Height="650">
+  <Window.Resources>
+    <models:SeverityToIconConverter x:Key="SeverityToIconConverter"/>
+</Window.Resources>
+
   
   <Grid Margin="12" RowDefinitions="Auto,*,Auto">
     <Border Padding="10" Background="#22000000" CornerRadius="6" Margin="0,0,0,8">
@@ -21,16 +25,29 @@
       </Grid>
     </Border>  
  <TableView Grid.Row="1" ItemsSource="{Binding Events}">
-       <TableView.Styles>
-      <!-- FIX: x:DataType forces the compiler to look at your Event model item properties -->
+       <!--<TableView.Styles>
+      --><!-- FIX: x:DataType forces the compiler to look at your Event model item properties --><!--
         <Style Selector="TableViewRow" x:DataType="models:EventItem">
             <Setter Property="Background" Value="{Binding RowBackground}"/>
         </Style>
-    </TableView.Styles>
+    </TableView.Styles>-->
             <TableView.Columns>
                 <!-- Define columns and bind them to item properties -->
                 <TableViewColumn Header="Id" Binding="{Binding Id}" Width="*" />
-                <TableViewColumn Header="Severity" Binding="{Binding Severity}" Width="150" />
+                <TableViewColumn Header="Severity" Width="150">
+                  <TableViewColumn.CellTemplate>
+                      <DataTemplate x:DataType="models:EventItem">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                              <!-- Icon based on Severity -->
+                             <Image Width="18" Height="18"
+       Source="{Binding Severity, Converter={StaticResource SeverityToIconConverter}}"/>
+
+                              <!-- Optional: still show text next to icon -->
+                              <!--<TextBlock Text="{Binding Severity}" />-->
+                          </StackPanel>
+                      </DataTemplate>
+                  </TableViewColumn.CellTemplate>
+            </TableViewColumn>
                 <TableViewColumn Header="Title" Binding="{Binding Title}" Width="2*" />
                 <TableViewColumn Header="Date" Binding="{Binding Date}" Width="140" />
                 <TableViewColumn Header="Source" Binding="{Binding Source}" Width="140" />

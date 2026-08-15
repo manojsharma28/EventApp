@@ -53,7 +53,8 @@ namespace EventApp.Grpc.Services
 
                 var request = new SyslogFilter
                 {
-                    Offset = (ulong)lastCapturedEventId,
+                    FromId = lastCapturedEventId +1,
+                    
                     Count = (uint)(latestEvent.Identity - lastCapturedEventId)
                 };
 
@@ -91,8 +92,9 @@ namespace EventApp.Grpc.Services
             // For example, you could log it to the console, store it in a database, or update a UI component.
             EventItem eventItem = new EventItem
             {
+                Id = (int)log.Identity,
                 Timestamp = log.Timestamp.ToDateTime(),
-                Severity = log.Severity.ToString(),
+                Severity = (Models.Severity)log.Severity,
                  Source = log.ApplicationName,
                 Description = log.Text,
                 Title = log.Hostname
@@ -104,6 +106,7 @@ namespace EventApp.Grpc.Services
             
         }
 
+      
         public async Task ConnectAndSubscribeAsync(Func<SyslogMessage, Task> onMessageReceived)
         {
             //lock (subscriptionLock)

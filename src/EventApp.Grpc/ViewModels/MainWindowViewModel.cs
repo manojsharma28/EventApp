@@ -28,14 +28,16 @@ namespace EventApp.Grpc.ViewModels
         private string mqttPort = "1883";
         private string mqttTopic = "events/#";
         private string grpcEndpoint = "http://localhost:50600";
-        private string selectedSeverityFilter = "All";
+       // private string selectedSeverityFilter = "All";
+        public Severity selectedSeverityFilter { get; set; }
         private SyslogGrpcClient? syslogGrpcClient;
         private CancellationTokenSource _cts;
         private System.Threading.CancellationTokenSource? syslogCts;
         private bool _isMonitoring;
 
         public ObservableCollection<EventItem> Events { get; } = new();
-        public ObservableCollection<string> SeverityFilters { get; } = ["All", "Critical", "High", "Warning", "Informational"];
+        public ObservableCollection<Severity> SeverityFilters { get; }
+       // public ObservableCollection<string> SeverityFilters { get; } = ["All", "Critical", "High", "Warning", "Informational"];
 
         private string status = "Disconnected";
         private IBrush statusBrush = Brushes.Gray;
@@ -53,16 +55,17 @@ namespace EventApp.Grpc.ViewModels
         }
 
     
-        public string SelectedSeverityFilter
+        public Severity SelectedSeverityFilter
         {
             get => selectedSeverityFilter;
             set
             {
-                if (SetProperty(ref selectedSeverityFilter, value))
-                {
+                selectedSeverityFilter = value;
+               // if (SetProperty(ref selectedSeverityFilter, value))
+                //{
                     RefreshFilteredEvents();
                  
-                }
+                //}
             }
         }
 
@@ -85,12 +88,17 @@ namespace EventApp.Grpc.ViewModels
         public IRelayCommand DeleteSelectedCommand { get; }
 
         public MainWindowViewModel()
-        {          
+        {
             //ConnectSyslogCommand = new AsyncRelayCommand(ConnectSyslogAsync);
             //SendSyslogEventCommand = new AsyncRelayCommand(SendSyslogEventAsync);
             //_ = ConnectAsync();
             //DeleteSelectedCommand = new RelayCommand(DeleteSelectedEvents);
-                syslogGrpcClient = new SyslogGrpcClient(GrpcEndpoint);
+            SeverityFilters = new ObservableCollection<Severity>(
+            System.Enum.GetValues(typeof(Severity)).Cast<Severity>()
+        );
+
+            SelectedSeverityFilter = Severity.All; // default selection
+            syslogGrpcClient = new SyslogGrpcClient(GrpcEndpoint);
                 _cts = new CancellationTokenSource();
                 StartConnectionMonitoring(_cts.Token);
             StartSyslogMonitoring();
@@ -163,9 +171,9 @@ namespace EventApp.Grpc.ViewModels
         }
         private void RefreshFilteredEvents()
         {
-            var filtered = selectedSeverityFilter == "All"
+            var filtered = selectedSeverityFilter == Severity.All
                 ? allEvents.ToList()
-                : allEvents.Where(x => string.Equals(x.Severity, selectedSeverityFilter, StringComparison.OrdinalIgnoreCase)).ToList();
+                : allEvents.Where(x =>  x.Severity == selectedSeverityFilter).ToList();
 
             Dispatcher.UIThread.Post(() =>
             {
