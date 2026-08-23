@@ -24,7 +24,7 @@
         </StackPanel>
       </Grid>
     </Border>  
- <TableView Grid.Row="1" ItemsSource="{Binding Events}">
+ <TableView Grid.Row="1" ItemsSource="{Binding Events}" ScrollViewer.ScrollChanged="OnTableScrollChanged">
        <!--<TableView.Styles>
       --><!-- FIX: x:DataType forces the compiler to look at your Event model item properties --><!--
         <Style Selector="TableViewRow" x:DataType="models:EventItem">

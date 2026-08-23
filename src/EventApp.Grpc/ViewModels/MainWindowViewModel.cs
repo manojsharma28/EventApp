@@ -34,6 +34,9 @@ namespace EventApp.Grpc.ViewModels
         private CancellationTokenSource _cts;
         private System.Threading.CancellationTokenSource? syslogCts;
         private bool _isMonitoring;
+        private const int PageSize = 50;
+        private readonly SemaphoreSlim _pageLoadLock = new(1, 1);
+        private bool _hasMoreEvents = true;
 
         public ObservableCollection<EventItem> Events { get; } = new();
         public ObservableCollection<Severity> SeverityFilters { get; }
@@ -116,6 +119,16 @@ namespace EventApp.Grpc.ViewModels
                     {
                         if (syslogGrpcClient?.connectivityState == ConnectivityState.Ready)
                         {
+                            if (allEvents.Count == 0)
+                            {
+                                var initialEvents = await syslogGrpcClient.LoadLatestSyslogsAsync(PageSize, _cts.Token);
+                                AddEvents(initialEvents);
+                                if (initialEvents.Count > 0)
+                                {
+                                    syslogGrpcClient.SetLastCapturedEventId(initialEvents.Max(item => (long)item.Id));
+                                }
+                            }
+
                             // 1. Await the gRPC call to get your new log items
                             try
                             {
@@ -168,6 +181,43 @@ namespace EventApp.Grpc.ViewModels
                 allEvents.RemoveAt(allEvents.Count - 1);
             }
             RefreshFilteredEvents();
+        }
+
+        private void AddEvents(IEnumerable<EventItem> items)
+        {
+            foreach (var item in items)
+            {
+                if (allEvents.All(existing => existing.Id != item.Id))
+                {
+                    allEvents.Add(item);
+                }
+            }
+
+            allEvents.Sort((left, right) => right.Id.CompareTo(left.Id));
+            RefreshFilteredEvents();
+        }
+
+        public async Task LoadOlderEventsAsync()
+        {
+            if (!_hasMoreEvents || syslogGrpcClient == null || allEvents.Count == 0 || !await _pageLoadLock.WaitAsync(0))
+            {
+                return;
+            }
+
+            try
+            {
+                var oldestId = allEvents.Min(item => (long)item.Id);
+                var olderEvents = await syslogGrpcClient.LoadSyslogsBeforeAsync(oldestId, PageSize, _cts.Token);
+                AddEvents(olderEvents);
+                _hasMoreEvents = olderEvents.Count == PageSize && olderEvents.Any(item => item.Id > 0);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            finally
+            {
+                _pageLoadLock.Release();
+            }
         }
         private void RefreshFilteredEvents()
         {
