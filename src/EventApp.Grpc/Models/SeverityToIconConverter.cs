@@ -21,6 +21,7 @@ namespace EventApp.Grpc.Models
                 {
                     Severity.Critical => "avares://EventApp.Grpc/Assets/critical.png",
                     Severity.Warning => "avares://EventApp.Grpc/Assets/warning.png",
+                    Severity.Emergency => "avares://EventApp.Grpc/Assets/warning.png",
                     Severity.Informational => "avares://EventApp.Grpc/Assets/info.png",
                     _ => "avares://EventApp.Grpc/Assets/default.png"
                 };

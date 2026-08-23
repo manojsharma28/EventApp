@@ -8,7 +8,9 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Assets\avalonia-logo.ico" />
+    <None Remove="Assets\default.png" />
     <None Remove="Assets\info.png" />
+    <None Remove="Assets\log_view.bmp" />
     <None Remove="Assets\warning.png" />
   </ItemGroup>
   <ItemGroup>
@@ -20,7 +22,13 @@
     <AvaloniaResource Include="Assets\avalonia-logo.ico">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </AvaloniaResource>
+    <AvaloniaResource Include="Assets\default.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </AvaloniaResource>
     <AvaloniaResource Include="Assets\info.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </AvaloniaResource>
+    <AvaloniaResource Include="Assets\log_view.bmp">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </AvaloniaResource>
     <AvaloniaResource Include="Assets\warning.png">
@@ -31,9 +39,6 @@
   <ItemGroup>
     <!--<AvaloniaResource Include="..\EventApp\Assets\**" Link="Assets\%(RecursiveDir)%(Filename)%(Extension)" />-->
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="Assets\default.png">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
     <!--<Compile Include="..\EventApp\Models\EventItem.cs" Link="Models\EventItem.cs" />-->
     <!--<Compile Include="..\EventApp\ViewModels\ViewModelBase.cs" Link="ViewModels\ViewModelBase.cs" />   
     <Compile Include="..\EventApp\Services\SyslogGrpcClient.cs" Link="Services\SyslogGrpcClient.cs" />-->

@@ -43,7 +43,7 @@
        Source="{Binding Severity, Converter={StaticResource SeverityToIconConverter}}"/>
 
                               <!-- Optional: still show text next to icon -->
-                              <!--<TextBlock Text="{Binding Severity}" />-->
+                              <TextBlock Text="{Binding Severity}" />
                           </StackPanel>
                       </DataTemplate>
                   </TableViewColumn.CellTemplate>

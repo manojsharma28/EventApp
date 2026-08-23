@@ -41,9 +41,17 @@ namespace EventSender.Grpc.ViewModels
 
                 if (channel.State == ConnectivityState.Ready)
                 {
+                    Random rand = new Random();
+
+                    // Get all values of the enum
+                    Array values = System.Enum.GetValues(typeof(Severity));
+
+                    // Pick a random index
+                    Severity randomSeverity = (Severity)values.GetValue(rand.Next(values.Length));
+
                     var generatedMessage = new SyslogMessage
                     {
-                        Severity = Severity.Informational,
+                        Severity = randomSeverity,
                         Timestamp = Timestamp.FromDateTime(DateTime.UtcNow),
                         Text = $"Syslog event from EventProcessorServer",
                         Hostname = Environment.MachineName + "_UPDATE1",
