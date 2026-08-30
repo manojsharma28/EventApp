@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Avalonia.Media;
 
 namespace EventApp.Grpc.Models
@@ -26,9 +27,12 @@ namespace EventApp.Grpc.Models
         public int Id { get; set; }
         public Severity Severity { get; set; }
         public string Title { get; set; } = string.Empty;
-        public DateTime Date { get; set; } = DateTime.Now;
+        public DateTime Date { get; set; }// = DateTime.Now;
         public string Source { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+
+        public string DisplayDate => Timestamp.Date == DateTime.Today ? "Today" : Timestamp.ToString("d", CultureInfo.CurrentCulture);
+        public string DisplayTime => Timestamp.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
 
         // New property for selection
         public bool IsSelected { get; set; }

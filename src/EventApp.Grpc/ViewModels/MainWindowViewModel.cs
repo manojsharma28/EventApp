@@ -88,6 +88,7 @@ namespace EventApp.Grpc.ViewModels
         public IAsyncRelayCommand TestGrpcConnectionCommand { get; }
         public IAsyncRelayCommand ConnectSyslogCommand { get; }
         public IAsyncRelayCommand SendSyslogEventCommand { get; }
+        public IAsyncRelayCommand RefreshLatestRecordsCommand { get; }
         public IRelayCommand DeleteSelectedCommand { get; }
 
         public MainWindowViewModel()
@@ -102,8 +103,9 @@ namespace EventApp.Grpc.ViewModels
 
             SelectedSeverityFilter = Severity.All; // default selection
             syslogGrpcClient = new SyslogGrpcClient(GrpcEndpoint);
-                _cts = new CancellationTokenSource();
-                StartConnectionMonitoring(_cts.Token);
+            _cts = new CancellationTokenSource();
+            RefreshLatestRecordsCommand = new AsyncRelayCommand(RefreshLatestRecordsAsync);
+            StartConnectionMonitoring(_cts.Token);
             StartSyslogMonitoring();
         }
 
@@ -187,7 +189,12 @@ namespace EventApp.Grpc.ViewModels
         {
             foreach (var item in items)
             {
-                if (allEvents.All(existing => existing.Id != item.Id))
+                var existingIndex = allEvents.FindIndex(existing => existing.Id == item.Id);
+                if (existingIndex >= 0)
+                {
+                    allEvents[existingIndex] = item;
+                }
+                else
                 {
                     allEvents.Add(item);
                 }
@@ -219,6 +226,38 @@ namespace EventApp.Grpc.ViewModels
                 _pageLoadLock.Release();
             }
         }
+        private async Task RefreshLatestRecordsAsync()
+        {
+            if (syslogGrpcClient == null)
+            {
+                return;
+            }
+
+            try
+            {
+                var requestedPageSize = Math.Max(PageSize, allEvents.Count > 0 ? allEvents.Count : PageSize);
+                var latestEvents = await syslogGrpcClient.LoadLatestSyslogsAsync(requestedPageSize, _cts.Token);
+                if (latestEvents.Count == 0)
+                {
+                    return;
+                }
+
+                AddEvents(latestEvents);
+
+                if (latestEvents.Any())
+                {
+                    syslogGrpcClient.SetLastCapturedEventId(latestEvents.Max(item => (long)item.Id));
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Refresh latest records error: {ex.Message}");
+            }
+        }
+
         private void RefreshFilteredEvents()
         {
             var filtered = selectedSeverityFilter == Severity.All

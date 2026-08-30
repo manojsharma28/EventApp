@@ -14,17 +14,20 @@
   
   <Grid Margin="12" RowDefinitions="Auto,*,Auto">
     <Border Padding="10" Background="#22000000" CornerRadius="6" Margin="0,0,0,8">
-      <Grid ColumnDefinitions="Auto,300,Auto,180,Auto,*" ColumnSpacing="8">
+      <Grid ColumnDefinitions="Auto,300,Auto,180,Auto,Auto,*" ColumnSpacing="8">
         <TextBlock Text="Endpoint" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding GrpcEndpoint, Mode=TwoWay}"/>
         <TextBlock Grid.Column="2" Text="Topic" VerticalAlignment="Center"/><TextBox Grid.Column="3" Text="Topic"/>
         <Button Grid.Column="4" Content="Connect" Command="{Binding ConnectCommand}"/>
-        <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="8">
+        <Button Grid.Column="5" Command="{Binding RefreshLatestRecordsCommand}" ToolTip.Tip="Refresh latest records" Width="36" Height="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+          <TextBlock FontSize="18" Text="↻" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+        </Button>
+        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="8">
           <TextBlock Text="Severity" VerticalAlignment="Center" Margin="0,0,4,0"/>
           <ComboBox Width="120" ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}"/>
         </StackPanel>
       </Grid>
     </Border>  
- <TableView Grid.Row="1" ItemsSource="{Binding Events}" ScrollViewer.ScrollChanged="OnTableScrollChanged">
+ <TableView x:Name="EventsTableView" Grid.Row="1" ItemsSource="{Binding Events}" ScrollViewer.ScrollChanged="OnTableScrollChanged">
        <!--<TableView.Styles>
       --><!-- FIX: x:DataType forces the compiler to look at your Event model item properties --><!--
         <Style Selector="TableViewRow" x:DataType="models:EventItem">
@@ -49,7 +52,8 @@
                   </TableViewColumn.CellTemplate>
             </TableViewColumn>
                 <TableViewColumn Header="Title" Binding="{Binding Title}" Width="2*" />
-                <TableViewColumn Header="Date" Binding="{Binding Date}" Width="140" />
+                <TableViewColumn Header="Date" Binding="{Binding DisplayDate}" Width="120" />
+                <TableViewColumn Header="Time" Binding="{Binding DisplayTime}" Width="140" />
                 <TableViewColumn Header="Source" Binding="{Binding Source}" Width="140" />
                 <TableViewColumn Header="Description" Binding="{Binding Description}" Width="3*" />
             </TableView.Columns>
