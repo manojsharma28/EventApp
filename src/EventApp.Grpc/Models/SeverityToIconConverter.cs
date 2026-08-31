@@ -13,7 +13,7 @@ namespace EventApp.Grpc.Models
 
     public class SeverityToIconConverter : IValueConverter
     {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+        public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
         {
             if (value is Severity severity)
             {
@@ -26,7 +26,6 @@ namespace EventApp.Grpc.Models
                     _ => "avares://EventApp.Grpc/Assets/default.png"
                 };
 
-                // Use AssetLoader to open embedded resource
                 var stream = AssetLoader.Open(new Uri(uri));
                 return new Bitmap(stream);
             }
@@ -34,7 +33,7 @@ namespace EventApp.Grpc.Models
             return null;
         }
 
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
             => throw new NotImplementedException();
     }
 

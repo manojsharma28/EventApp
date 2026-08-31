@@ -17,9 +17,7 @@ namespace EventApp.Grpc.Services
         public readonly GrpcChannel channel;
         private readonly SyslogService.SyslogServiceClient client;
         private readonly CancellationTokenSource cts = new CancellationTokenSource();
-        private Task? subscriptionTask;
         private readonly object subscriptionLock = new object();
-        private bool disposed;
         private readonly string endpoint = "http://localhost:50600";
         public ConnectivityState connectivityState;
         private long lastCapturedEventId = 0;
@@ -149,17 +147,10 @@ namespace EventApp.Grpc.Services
         }
 
       
-        public async Task ConnectAndSubscribeAsync(Func<SyslogMessage, Task> onMessageReceived)
+        public Task ConnectAndSubscribeAsync(Func<SyslogMessage, Task> onMessageReceived)
         {
-            //lock (subscriptionLock)
-            //{
-            //    if (subscriptionTask != null && !subscriptionTask.IsCompleted)
-            //    {
-            //        throw new InvalidOperationException("Already subscribed.");
-            //    }
-            //    subscriptionTask = SubscribeAsync(onMessageReceived, cts.Token);
-            //}
-            //await subscriptionTask;
+            _ = onMessageReceived;
+            return Task.CompletedTask;
         }
 
         //private async Task? SubscribeAsync(Func<SyslogMessage, Task> onMessageReceived, CancellationToken token)

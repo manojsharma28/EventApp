@@ -23,10 +23,13 @@ namespace EventApp.Grpc.Views
 
             this.Opened += OnOpened;
             this.Closed += OnClosed;
+            this.SizeChanged += OnSizeChanged;
         }
 
         private void OnOpened(object? sender, EventArgs e)
         {
+            UpdateHeaderLayout();
+
             if (DataContext is MainWindowViewModel viewModel)
             {
                 var tableView = this.FindControl<TableView>("EventsTableView");
@@ -34,6 +37,20 @@ namespace EventApp.Grpc.Views
                 {
                     RestoreColumnWidths(tableView);
                 }
+            }
+        }
+
+        private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
+        {
+            UpdateHeaderLayout();
+        }
+
+        private void UpdateHeaderLayout()
+        {
+            var endpointTopicPanel = this.FindControl<StackPanel>("EndpointTopicPanel");
+            if (endpointTopicPanel is not null)
+            {
+                endpointTopicPanel.IsVisible = WindowState == WindowState.Maximized;
             }
         }
 

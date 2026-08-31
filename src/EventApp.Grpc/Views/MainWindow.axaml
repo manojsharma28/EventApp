@@ -14,19 +14,32 @@
   
   <Grid Margin="12" RowDefinitions="Auto,*,Auto">
     <Border Padding="10" Background="#22000000" CornerRadius="6" Margin="0,0,0,8">
-      <Grid ColumnDefinitions="Auto,300,Auto,180,Auto,Auto,*" ColumnSpacing="8">
-        <TextBlock Text="Endpoint" VerticalAlignment="Center"/><TextBox Grid.Column="1" Text="{Binding GrpcEndpoint, Mode=TwoWay}"/>
-        <TextBlock Grid.Column="2" Text="Topic" VerticalAlignment="Center"/><TextBox Grid.Column="3" Text="Topic"/>
-        <Button Grid.Column="4" Content="Connect" Command="{Binding ConnectCommand}"/>
-        <Button Grid.Column="5" Command="{Binding RefreshLatestRecordsCommand}" ToolTip.Tip="Refresh latest records" Width="36" Height="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Spacing="8">
+        <StackPanel x:Name="EndpointTopicPanel" Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Endpoint" VerticalAlignment="Center"/>
+          <TextBox Width="300" Text="{Binding GrpcEndpoint, Mode=TwoWay}"/>
+          <TextBlock Text="Topic" VerticalAlignment="Center"/>
+          <TextBox Width="180" Text="{Binding GrpcTopic, Mode=TwoWay}"/>
+          <Button Content="Connect" Command="{Binding ConnectCommand}"/>
+        </StackPanel>
+
+      
+        <Button Command="{Binding RefreshLatestRecordsCommand}" ToolTip.Tip="Refresh latest records" Width="36" Height="36" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
           <TextBlock FontSize="18" Text="↻" VerticalAlignment="Center" HorizontalAlignment="Center"/>
         </Button>
-        <StackPanel Grid.Column="6" Orientation="Horizontal" Spacing="8">
+        <TextBox Width="220" Text="{Binding SearchText, Mode=TwoWay}" PlaceholderText="Search title, source, description" />
+        <Button Content="Clear" Command="{Binding ClearSearchCommand}" Width="56"/>
+        <StackPanel Orientation="Horizontal" Spacing="8">
           <TextBlock Text="Severity" VerticalAlignment="Center" Margin="0,0,4,0"/>
           <ComboBox Width="120" ItemsSource="{Binding SeverityFilters}" SelectedItem="{Binding SelectedSeverityFilter, Mode=TwoWay}"/>
         </StackPanel>
-      </Grid>
-    </Border>  
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <TextBlock Text="Sort" VerticalAlignment="Center" Margin="0,0,4,0"/>
+          <ComboBox Width="120" ItemsSource="{Binding SortModes}" SelectedItem="{Binding SortMode, Mode=TwoWay}"/>
+          <Button Content="Export CSV" Command="{Binding ExportCsvCommand}"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
  <TableView x:Name="EventsTableView" Grid.Row="1" ItemsSource="{Binding Events}" ScrollViewer.ScrollChanged="OnTableScrollChanged">
        <!--<TableView.Styles>
       --><!-- FIX: x:DataType forces the compiler to look at your Event model item properties --><!--
@@ -59,8 +72,8 @@
             </TableView.Columns>
         </TableView>
     
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
-
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="12">
+      <TextBlock Text="{Binding LastRefreshText}" VerticalAlignment="Center"/>
       <Ellipse Width="12" Height="12" Fill="{Binding StatusBrush}"/>
       <TextBlock Text="{Binding Status}"/>
     </StackPanel>
